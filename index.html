@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fahri AI - Nebula</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #4b0082;
+            --text: #e6e6e6;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --input-bg: #2d2d2d;
+            --border: #3d3d3d;
+            --user-bubble: #4b0082;
+            --ai-bubble: #2d2d2d;
+            --code-bg: #2a2a2a;
+            --highlight: #8a2be2;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --error: #F44336;
+        }
+
+        [data-theme="light"] {
+            --primary: #8a2be2;
+            --secondary: #9370db;
+            --text: #333333;
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --input-bg: #f0f0f0;
+            --border: #dddddd;
+            --user-bubble: #8a2be2;
+            --ai-bubble: #f0f0f0;
+            --code-bg: #f8f8f8;
+            --highlight: #8a2be2;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --error: #F44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(138, 43, 226, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(75, 0, 130, 0.1) 0%, transparent 20%);
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .new-chat-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+
+        .new-chat-btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .history-list {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-item:hover {
+            background-color: var(--input-bg);
+        }
+
+        .history-item.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .action-btn:hover {
+            background-color: var(--input-bg);
+        }
+
+        /* Chat Area */
+        .chat-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            max-width: 90%;
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user .avatar {
+            background-color: var(--secondary);
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: calc(100% - 55px);
+        }
+
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .ai .message-bubble {
+            background-color: var(--ai-bubble);
+            border-bottom-left-radius: 5px;
+        }
+
+        .user .message-bubble {
+            background-color: var(--user-bubble);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .message:hover .message-actions {
+            opacity: 1;
+        }
+
+        .action-icon {
+            cursor: pointer;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .action-icon:hover {
+            color: var(--primary);
+        }
+
+        /* Typing Animation */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 12px 16px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--text);
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation: typingAnimation 1s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation: typingAnimation 1s infinite 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation: typingAnimation 1s infinite 0.4s;
+        }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% { opacity: 0.4; }
+            30% { opacity: 1; transform: translateY(-2px); }
+        }
+
+        /* Text Streaming Animation */
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .streaming-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background-color: var(--text);
+            animation: blinkCursor 1s infinite;
+            vertical-align: middle;
+            margin-left: 2px;
+        }
+
+        /* Code Block */
+        pre {
+            background-color: var(--code-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .copy-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 3px 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--secondary);
+        }
+
+        code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 15px;
+            border-top: 1px solid var(--border);
+            background-color: var(--card-bg);
+        }
+
+        .input-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-btn {
+            position: absolute;
+            left: 15px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        #user-input {
+            flex-grow: 1;
+            padding: 12px 50px 12px 50px;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            background-color: var(--input-bg);
+            color: var(--text);
+            font-size: 16px;
+            outline: none;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        #user-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(138, 43, 226, 0.2);
+        }
+
+        .input-actions {
+            position: absolute;
+            right: 15px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .input-action-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px;
+            border-radius: 50%;
+        }
+
+        .input-action-btn:hover {
+            background-color: var(--input-bg);
+        }
+
+        .send-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .send-btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .send-btn:disabled {
+            background-color: var(--border);
+            cursor: not-allowed;
+        }
+
+        .input-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .option-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        .option-btn:hover {
+            background-color: var(--input-bg);
+        }
+
+        .option-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 10px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text);
+            border-top: 1px solid var(--border);
+            background-color: var(--card-bg);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--card-bg);
+            color: var(--text);
+            padding: 12px 24px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .toast.warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .toast.error {
+            background-color: var(--error);
+            color: white;
+        }
+
+        /* Markdown Styles */
+        .markdown-content strong {
+            color: var(--highlight);
+            font-weight: bold;
+        }
+
+        .markdown-content em {
+            font-style: italic;
+        }
+
+        .markdown-content a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .markdown-content a:hover {
+            text-decoration: underline;
+        }
+
+        .markdown-content ul, .markdown-content ol {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+
+        .markdown-content h1, .markdown-content h2, .markdown-content h3 {
+            margin: 15px 0 10px 0;
+            color: var(--highlight);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: 100vh;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .history-list {
+                max-height: 150px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+        }
+
+        /* Dark/Light mode switch */
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--input-bg);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .slider i {
+            position: absolute;
+            top: 3px;
+            font-size: 14px;
+        }
+
+        .slider .moon {
+            left: 5px;
+            color: white;
+        }
+
+        .slider .sun {
+            right: 5px;
+            color: #ffcc00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="new-chat-btn">
+                    <i class="fas fa-plus"></i> Obrolan Baru
+                </button>
+                <label class="theme-switch">
+                    <input type="checkbox" id="theme-toggle">
+                    <span class="slider">
+                        <i class="fas fa-moon moon"></i>
+                        <i class="fas fa-sun sun"></i>
+                    </span>
+                </label>
+            </div>
+            <div class="history-list" id="history-list">
+                <!-- History items will be added here -->
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-title">Fahri AI</div>
+                <div class="header-actions">
+                    <button class="action-btn" id="search-btn" title="Cari">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="action-btn" id="deep-think-btn" title="Pikir Mendalam">
+                        <i class="fas fa-brain"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-container" id="chat-container">
+                <div class="message ai">
+                    <div class="avatar">AI</div>
+                    <div class="message-content">
+                        <div class="message-bubble markdown-content">
+                            Halo! Saya adalah Fahri AI. Ada yang bisa saya bantu?
+                        </div>
+                        <div class="message-actions">
+                            <i class="fas fa-copy action-icon copy-action" title="Salin"></i>
+                            <i class="fas fa-thumbs-up action-icon" title="Suka"></i>
+                            <i class="fas fa-thumbs-down action-icon" title="Tidak Suka"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-container">
+                <div class="input-box">
+                    <label for="file-upload" class="file-btn" title="Unggah File">
+                        <i class="fas fa-paperclip"></i>
+                    </label>
+                    <input type="file" id="file-upload" class="file-input" multiple>
+                    <textarea id="user-input" placeholder="Ketik pesan Anda..." rows="1"></textarea>
+                    <div class="input-actions">
+                        <button class="input-action-btn" id="microphone-btn" title="Rekam Suara">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <button class="send-btn" id="send-btn" disabled title="Kirim">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="input-options">
+                    <button class="option-btn" id="deep-think-option">
+                        <i class="fas fa-brain"></i> Pikir Mendalam
+                    </button>
+                    <button class="option-btn" id="web-search-option">
+                        <i class="fas fa-search"></i> Cari Web
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        Fahri AI - Tema Nebula © 2023 | Dibuat dengan Google Trezz API
+    </div>
+
+    <script>
+        const API_KEY = "AIzaSyBv0GKJnkOVz5owVRDFOGfrzTXRASJRaIE";
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+        
+        // DOM Elements
+        const chatContainer = document.getElementById("chat-container");
+        const userInput = document.getElementById("user-input");
+        const sendBtn = document.getElementById("send-btn");
+        const newChatBtn = document.getElementById("new-chat-btn");
+        const historyList = document.getElementById("history-list");
+        const fileUpload = document.getElementById("file-upload");
+        const themeToggle = document.getElementById("theme-toggle");
+        const deepThinkBtn = document.getElementById("deep-think-btn");
+        const searchBtn = document.getElementById("search-btn");
+        const deepThinkOption = document.getElementById("deep-think-option");
+        const webSearchOption = document.getElementById("web-search-option");
+        const microphoneBtn = document.getElementById("microphone-btn");
+
+        // State
+        let currentChatId = Date.now().toString();
+        let chats = JSON.parse(localStorage.getItem('gemini-chats')) || {};
+        let isDeepThinkMode = false;
+        let isWebSearchMode = false;
+        let isStreaming = false;
+        let currentStreamingMessage = null;
+        let currentTypingAnimation = null;
+
+        // Initialize
+        function init() {
+            loadChatHistory();
+            loadThemePreference();
+            setupTextareaResize();
+            
+            // Load current chat if exists
+            if (chats[currentChatId]) {
+                renderChatHistory(chats[currentChatId].messages);
+            } else {
+                chats[currentChatId] = {
+                    title: "Obrolan Baru",
+                    messages: [],
+                    createdAt: new Date().toISOString()
+                };
+                saveChats();
+                addHistoryItem(currentChatId, "Obrolan Baru");
+            }
+        }
+
+        // Setup auto-resize for textarea
+        function setupTextareaResize() {
+            userInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        }
+
+        // Load chat history from localStorage
+        function loadChatHistory() {
+            historyList.innerHTML = '';
+            
+            // Sort chats by creation date (newest first)
+            const sortedChatIds = Object.keys(chats).sort((a, b) => {
+                return new Date(chats[b].createdAt) - new Date(chats[a].createdAt);
+            });
+            
+            sortedChatIds.forEach(chatId => {
+                addHistoryItem(chatId, chats[chatId].title);
+            });
+        }
+
+        // Add item to history sidebar
+        function addHistoryItem(chatId, title) {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.textContent = title;
+            historyItem.dataset.chatId = chatId;
+            
+            if (chatId === currentChatId) {
+                historyItem.classList.add('active');
+            }
+            
+            historyItem.addEventListener('click', () => {
+                switchChat(chatId);
+            });
+            
+            historyList.insertBefore(historyItem, historyList.firstChild);
+        }
+
+        // Switch to a different chat
+        function switchChat(chatId) {
+            // Update active state in sidebar
+            document.querySelectorAll('.history-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.chatId === chatId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            currentChatId = chatId;
+            chatContainer.innerHTML = '';
+            
+            if (chats[chatId] && chats[chatId].messages.length > 0) {
+                renderChatHistory(chats[chatId].messages);
+            } else {
+                // Add welcome message for empty chat
+                addMessage('ai', 'Halo! Mulailah percakapan baru dengan saya.');
+            }
+        }
+
+        // Create a new chat
+        function createNewChat() {
+            const newChatId = Date.now().toString();
+            currentChatId = newChatId;
+            
+            chats[newChatId] = {
+                title: "Obrolan Baru",
+                messages: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            saveChats();
+            chatContainer.innerHTML = '';
+            addHistoryItem(newChatId, "Obrolan Baru");
+            
+            // Set active state
+            document.querySelectorAll('.history-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.chatId === newChatId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Add welcome message
+            addMessage('ai', 'Halo! Ini adalah obrolan baru. Ada yang bisa saya bantu?');
+        }
+
+        // Render chat history
+        function renderChatHistory(messages) {
+            chatContainer.innerHTML = '';
+            messages.forEach(msg => {
+                addMessage(msg.role, msg.content, true);
+            });
+            scrollToBottom();
+        }
+
+        // Add message to chat
+        function addMessage(role, content, isHistory = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.textContent = role === 'user' ? 'Anda' : 'AI';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            const messageBubble = document.createElement('div');
+            messageBubble.className = 'message-bubble markdown-content';
+            
+            // Process markdown content
+            messageBubble.innerHTML = processMarkdown(content);
+            
+            const messageActions = document.createElement('div');
+            messageActions.className = 'message-actions';
+            
+            const copyIcon = document.createElement('i');
+            copyIcon.className = 'fas fa-copy action-icon copy-action';
+            copyIcon.title = 'Salin';
+            copyIcon.addEventListener('click', () => {
+                copyToClipboard(content);
+                showToast('Pesan disalin!', 'success');
+            });
+            
+            const likeIcon = document.createElement('i');
+            likeIcon.className = 'fas fa-thumbs-up action-icon';
+            likeIcon.title = 'Suka';
+            
+            const dislikeIcon = document.createElement('i');
+            dislikeIcon.className = 'fas fa-thumbs-down action-icon';
+            dislikeIcon.title = 'Tidak Suka';
+            
+            messageActions.appendChild(copyIcon);
+            messageActions.appendChild(likeIcon);
+            messageActions.appendChild(dislikeIcon);
+            
+            messageContent.appendChild(messageBubble);
+            messageContent.appendChild(messageActions);
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(messageContent);
+            
+            chatContainer.appendChild(messageDiv);
+            
+            if (!isHistory) {
+                // Add to chat history
+                chats[currentChatId].messages.push({
+                    role,
+                    content
+                });
+                
+                // Update chat title if it's the first user message
+                if (role === 'user' && chats[currentChatId].messages.length === 1) {
+                    const shortContent = content.length > 30 ? content.substring(0, 30) + '...' : content;
+                    chats[currentChatId].title = shortContent;
+                    
+                    // Update in sidebar
+                    document.querySelector(`.history-item[data-chat-id="${currentChatId}"]`).textContent = shortContent;
+                }
+                
+                saveChats();
+            }
+            
+            scrollToBottom();
+        }
+
+        // Stream message from AI
+        async function streamMessage(prompt) {
+            isStreaming = true;
+            
+            // Create message container
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.textContent = 'AI';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            const messageBubble = document.createElement('div');
+            messageBubble.className = 'message-bubble markdown-content';
+            
+            const messageActions = document.createElement('div');
+            messageActions.className = 'message-actions';
+            
+            const copyIcon = document.createElement('i');
+            copyIcon.className = 'fas fa-copy action-icon copy-action';
+            copyIcon.title = 'Salin';
+            
+            const likeIcon = document.createElement('i');
+            likeIcon.className = 'fas fa-thumbs-up action-icon';
+            likeIcon.title = 'Suka';
+            
+            const dislikeIcon = document.createElement('i');
+            dislikeIcon.className = 'fas fa-thumbs-down action-icon';
+            dislikeIcon.title = 'Tidak Suka';
+            
+            messageActions.appendChild(copyIcon);
+            messageActions.appendChild(likeIcon);
+            messageActions.appendChild(dislikeIcon);
+            
+            messageContent.appendChild(messageBubble);
+            messageContent.appendChild(messageActions);
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(messageContent);
+            
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+            
+            // Add to chat history
+            const messageId = chats[currentChatId].messages.length;
+            chats[currentChatId].messages.push({
+                role: 'ai',
+                content: ''
+            });
+            
+            // Simulate streaming effect
+            let fullResponse = '';
+            let currentIndex = 0;
+            let isProcessing = false;
+            
+            // First show typing indicator
+            messageBubble.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+            
+            // Get response from Trezz API
+            const response = await getGeminiResponseStream(prompt);
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            
+            // Process stream
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                
+                const chunk = decoder.decode(value);
+                try {
+                    const parsed = JSON.parse(chunk);
+                    if (parsed.candidates && parsed.candidates[0].content.parts[0].text) {
+                        fullResponse += parsed.candidates[0].content.parts[0].text;
+                        
+                        // Update message bubble with streaming effect
+                        if (!isProcessing) {
+                            isProcessing = true;
+                            
+                            // Remove typing indicator
+                            messageBubble.innerHTML = '';
+                            
+                            // Start streaming animation
+                            const streamingInterval = setInterval(() => {
+                                if (currentIndex < fullResponse.length) {
+                                    const displayText = fullResponse.substring(0, currentIndex + 1);
+                                    messageBubble.innerHTML = processMarkdown(displayText) + '<span class="streaming-cursor"></span>';
+                                    currentIndex++;
+                                    scrollToBottom();
+                                } else {
+                                    clearInterval(streamingInterval);
+                                    isProcessing = false;
+                                    messageBubble.innerHTML = processMarkdown(fullResponse);
+                                    
+                                    // Update copy action
+                                    copyIcon.addEventListener('click', () => {
+                                        copyToClipboard(fullResponse);
+                                        showToast('Pesan disalin!', 'success');
+                                    });
+                                }
+                            }, 30);
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error parsing stream:', e);
+                }
+            }
+            
+            // Update chat history with full response
+            chats[currentChatId].messages[messageId].content = fullResponse;
+            saveChats();
+            
+            isStreaming = false;
+            scrollToBottom();
+        }
+
+        // Get streaming response from Trezz API
+        async function getGeminiResponseStream(prompt) {
+            const requestBody = {
+                contents: [{
+                    parts: [{
+                        text: prompt
+                    }]
+                }],
+                generationConfig: {
+                    temperature: isDeepThinkMode ? 0.7 : 0.3,
+                    topP: isDeepThinkMode ? 0.9 : 0.7,
+                    topK: isDeepThinkMode ? 50 : 30
+                }
+            };
+            
+            const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(requestBody)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            return response;
+        }
+
+        // Process markdown content
+        function processMarkdown(text) {
+            // Process bold (**text**)
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Process italic (*text* or _text_)
+            text = text.replace(/\*(.*?)\*|_(.*?)_/g, '<em>$1$2</em>');
+            
+            // Process code blocks (```code```)
+            text = text.replace(/```([\s\S]*?)```/g, function(match, code) {
+                return `<div class="code-block"><div class="code-header">Kode <button class="copy-btn" onclick="copyCodeToClipboard(this)">Salin</button></div><pre><code>${code.trim()}</code></pre></div>`;
+            });
+            
+            // Process inline code (`code`)
+            text = text.replace(/`(.*?)`/g, '<code>$1</code>');
+            
+            // Process links ([text](url))
+            text = text.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>');
+            
+            // Process headers (### header)
+            text = text.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+            text = text.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+            text = text.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+            
+            // Process lists
+            text = text.replace(/^\s*-\s(.*$)/gm, '<li>$1</li>');
+            text = text.replace(/^\s*\*\s(.*$)/gm, '<li>$1</li>');
+            text = text.replace(/^\s*\d+\.\s(.*$)/gm, '<li>$1</li>');
+            text = text.replace(/<li>.*<\/li>/g, function(match) {
+                return '<ul>' + match + '</ul>';
+            });
+            
+            // Process line breaks
+            text = text.replace(/\n/g, '<br>');
+            
+            return text;
+        }
+
+        // Copy text to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                console.log('Text copied to clipboard');
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        }
+
+        // Scroll to bottom of chat
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Save chats to localStorage
+        function saveChats() {
+            localStorage.setItem('gemini-chats', JSON.stringify(chats));
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Load theme preference
+        function loadThemePreference() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            themeToggle.checked = savedTheme === 'light';
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Event Listeners
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        userInput.addEventListener('input', () => {
+            sendBtn.disabled = userInput.value.trim() === '';
+        });
+        
+        newChatBtn.addEventListener('click', createNewChat);
+        
+        themeToggle.addEventListener('change', toggleTheme);
+        
+        deepThinkBtn.addEventListener('click', () => {
+            isDeepThinkMode = !isDeepThinkMode;
+            deepThinkBtn.classList.toggle('active', isDeepThinkMode);
+            deepThinkOption.classList.toggle('active', isDeepThinkMode);
+            showToast(isDeepThinkMode ? 'Mode Pikir Mendalam: Aktif' : 'Mode Pikir Mendalam: Nonaktif', 'info');
+        });
+        
+        deepThinkOption.addEventListener('click', () => {
+            isDeepThinkMode = !isDeepThinkMode;
+            deepThinkBtn.classList.toggle('active', isDeepThinkMode);
+            deepThinkOption.classList.toggle('active', isDeepThinkMode);
+            showToast(isDeepThinkMode ? 'Mode Pikir Mendalam: Aktif' : 'Mode Pikir Mendalam: Nonaktif', 'info');
+        });
+        
+        webSearchOption.addEventListener('click', () => {
+            isWebSearchMode = !isWebSearchMode;
+            webSearchOption.classList.toggle('active', isWebSearchMode);
+            showToast(isWebSearchMode ? 'Pencarian Web: Aktif' : 'Pencarian Web: Nonaktif', 'info');
+        });
+        
+        fileUpload.addEventListener('change', handleFileUpload);
+
+        microphoneBtn.addEventListener('click', () => {
+            showToast('Fitur rekam suara dalam pengembangan', 'warning');
+        });
+
+        // Send message function
+        async function sendMessage() {
+            const prompt = userInput.value.trim();
+            if (prompt === '' || isStreaming) return;
+            
+            // Add user message
+            addMessage('user', prompt);
+            userInput.value = '';
+            userInput.style.height = 'auto';
+            sendBtn.disabled = true;
+            
+            // Stream AI response
+            await streamMessage(prompt);
+            
+            userInput.focus();
+        }
+
+        // Handle file upload
+        function handleFileUpload(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                // For now, just show a message about the files
+                const fileNames = Array.from(files).map(file => file.name).join(', ');
+                addMessage('user', `[Mengunggah file: ${fileNames}]`);
+                
+                // In a real implementation, you would process the files here
+                showToast('Fitur unggah file dalam pengembangan', 'warning');
+                
+                // Clear the file input
+                e.target.value = '';
+            }
+        }
+
+        // Global function for code copy buttons
+        window.copyCodeToClipboard = function(button) {
+            const codeBlock = button.closest('.code-block');
+            const code = codeBlock.querySelector('code').textContent;
+            copyToClipboard(code);
+            button.textContent = 'Tersalin!';
+            setTimeout(() => {
+                button.textContent = 'Salin';
+            }, 2000);
+        };
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
